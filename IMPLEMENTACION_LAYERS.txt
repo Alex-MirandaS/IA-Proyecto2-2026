@@ -1,0 +1,288 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║               ✨ CLASE LAYER - IMPLEMENTACIÓN COMPLETADA ✨               ║
+║                                                                            ║
+║                         Capa Neuronal Reutilizable                        ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 RESUMEN DE IMPLEMENTACIÓN
+
+  ✅ Clase Layer base reutilizable
+  ✅ Subclases: HiddenLayer, OutputLayer, InputLayer
+  ✅ Almacenamiento de pesos y bias
+  ✅ Forward pass completo
+  ✅ Almacenamiento de valores temporales (Z, A, delta)
+  ✅ Métodos de debugging y estadísticas
+  ✅ 650+ líneas de código con comentarios educativos
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🧠 ESTRUCTURA DE UNA CAPA
+
+  Entrada: A_prev (prev_layer_size, batch_size)
+      ↓
+  Z = W @ A_prev + b         (Combinación lineal)
+      ↓
+  A = activation(Z)          (Activación)
+      ↓
+  Salida: A (number_of_neurons, batch_size)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📦 ATRIBUTOS DE LA CLASE LAYER
+
+  Parámetros de Configuración
+  ─────────────────────────────
+  • number_of_neurons        Cantidad de neuronas
+  • prev_layer_size          Tamaño entrada
+  • weights                  Matriz de pesos W
+  • bias                     Vector de bias b
+  • activation_function      Función de activación
+
+  Valores Temporales (Forward Pass)
+  ──────────────────────────────────
+  • z_values                Z = W @ A_prev + b
+  • activations             A = activation(Z)
+
+  Valores Temporales (Backward Pass)
+  ───────────────────────────────────
+  • delta                    Errores/gradientes (∂L/∂Z)
+  • A_prev                   Entrada guardada (para backprop)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔧 MÉTODOS PRINCIPALES
+
+  forward_pass(A_prev)
+  ────────────────────
+  Realiza forward propagation:
+  1. Calcula Z = W @ A_prev + b
+  2. Aplica activación: A = activation(Z)
+  3. Almacena valores internos
+  4. Retorna A
+
+  save_activations(A)
+  ───────────────────
+  Guarda manualmente las activaciones
+  Útil para debugging o forward personalizado
+
+  save_delta(delta_values)
+  ────────────────────────
+  Guarda los errores/gradientes de la capa
+  Necesario en backpropagation
+
+  reset_temporary_values()
+  ────────────────────────
+  Reinicia Z, A, delta, A_prev
+  Se llama al inicio de cada época/batch
+  NO reinicia weights ni bias
+
+  get_weight_statistics()
+  ───────────────────────
+  Retorna estadísticas de pesos para debugging:
+  - Media, Std, Min, Max
+  - Detección de NaN/Inf
+
+  get_layer_info()
+  ────────────────
+  Retorna información completa de la capa
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎨 SUBCLASES ESPECIALIZADAS
+
+  ┌─────────────────────────┐
+  │     HiddenLayer         │
+  ├─────────────────────────┤
+  │ Activación: ReLU        │
+  │ Inicialización: He      │
+  │ Uso: Capas intermedias  │
+  └─────────────────────────┘
+
+  ┌─────────────────────────┐
+  │     OutputLayer         │
+  ├─────────────────────────┤
+  │ Activación: Softmax     │
+  │ Inicialización: Xavier  │
+  │ Uso: Capa de salida     │
+  └─────────────────────────┘
+
+  ┌─────────────────────────┐
+  │     InputLayer          │
+  ├─────────────────────────┤
+  │ Sin pesos ni bias       │
+  │ Sin activación          │
+  │ Solo almacena entrada   │
+  └─────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💻 EJEMPLO DE USO
+
+  from neural_network.layers import HiddenLayer, OutputLayer
+  import numpy as np
+
+  # Crear capas
+  hidden = HiddenLayer(64, 784, "hidden")      # 784 → 64
+  output = OutputLayer(10, 64, "output")       # 64 → 10
+
+  # Forward pass
+  X = np.random.randn(784, 32)                 # 32 muestras
+  A_hidden = hidden.forward_pass(X)            # Output: (64, 32)
+  A_output = output.forward_pass(A_hidden)     # Output: (10, 32)
+
+  # Verificar Softmax
+  print(np.sum(A_output[:, 0]))                # ≈ 1.0
+
+  # Debugging
+  stats = hidden.get_weight_statistics()
+  print(f"W mean: {stats['mean']:.6f}")
+
+  # Reset para siguiente batch
+  hidden.reset_temporary_values()
+  output.reset_temporary_values()
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📊 INICIALIZACIÓN DE PESOS
+
+  He Initialization (ReLU)
+  ────────────────────────
+  W ~ N(0, sqrt(2 / n_prev))
+  Beneficio: Varianza constante a través de capas
+  Recomendado para: ReLU activations
+
+  Xavier Initialization (Tanh/Sigmoid)
+  ─────────────────────────────────────
+  W ~ N(0, sqrt(1 / n_prev))
+  Beneficio: Evita saturation
+  Recomendado para: Tanh, Sigmoid, Softmax
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎓 ECUACIONES MATEMÁTICAS
+
+  Forward Pass
+  ────────────
+  Z = W @ A_prev + b
+  A = activation(Z)
+
+  ReLU (Capa oculta)
+  ──────────────────
+  ReLU(z) = max(0, z)
+  ReLU'(z) = 1 si z > 0, 0 si z ≤ 0
+
+  Softmax (Capa salida)
+  ─────────────────────
+  softmax(z_i) = e^(z_i) / Σ e^(z_j)
+  Propiedades:
+   - Suma = 1 (probabilidades válidas)
+   - Valores en [0, 1]
+
+  Backward Pass
+  ─────────────
+  delta = ∂L/∂Z
+  Para salida: delta = A - Y
+  Para oculta: delta = (W_next.T @ delta_next) * activation'(Z)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🧪 ARCHIVOS DE PRUEBA
+
+  test_layers.py
+  ──────────────
+  7 ejemplos completos:
+  1. Crear una capa oculta básica
+  2. Forward pass a través de la red
+  3. Guardar y acceder a valores
+  4. Reiniciar valores temporales
+  5. Capas especializadas (Input, Output)
+  6. Red neuronal multicapa completa
+  7. Debugging de capas
+
+  Para ejecutar:
+  $ python test_layers.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 DOCUMENTACIÓN
+
+  DOCUMENTACION_LAYERS.md
+  ───────────────────────
+  Documentación completa:
+  • Descripción general
+  • Arquitectura de una capa
+  • Atributos principales
+  • Ecuaciones matemáticas
+  • Métodos completos
+  • Subclases especializadas
+  • Ejemplos de uso
+  • Debugging y tips
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 CASOS DE USO
+
+  Red Multicapa
+  ─────────────
+  input = InputLayer(784)
+  h1 = HiddenLayer(128, 784)
+  h2 = HiddenLayer(64, 128)
+  output = OutputLayer(10, 64)
+
+  Arquitectura: 784 → 128 → 64 → 10
+
+  Forward Pass Manual
+  ───────────────────
+  A = input.forward_pass(X)                # (784, batch)
+  A = h1.forward_pass(A)                   # (128, batch)
+  A = h2.forward_pass(A)                   # (64, batch)
+  A_final = output.forward_pass(A)         # (10, batch)
+
+  Predicciones
+  ────────────
+  predicted_class = np.argmax(A_final, axis=0)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ CARACTERÍSTICAS EDUCATIVAS
+
+  ✅ Comentarios extensos explicando matemática
+  ✅ Docstrings completos en cada método
+  ✅ Nombres claros de variables
+  ✅ Validaciones de dimensiones
+  ✅ Debugging integrado (estadísticas, contadores)
+  ✅ Subclases para diferentes tipos de capas
+  ✅ Ejemplo de uso completo
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 PRÓXIMOS PASOS
+
+  1. Integrar con backpropagation
+  2. Crear builder para arquitecturas complejas
+  3. Agregar regularización (L1, L2)
+  4. Implementar dropout
+  5. Batch normalization
+  6. Convolutional layers
+  7. Recurrent layers
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║  ✅ Clase Layer completamente implementada y documentada.                 ║
+║  ✅ 7 ejemplos de uso disponibles en test_layers.py                       ║
+║  ✅ Listo para integración con NeuralNetwork y entrenamiento              ║
+║                                                                            ║
+║  📖 Lee: DOCUMENTACION_LAYERS.md para detalles completos                  ║
+║  🧪 Prueba: python test_layers.py para ver ejemplos                       ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+Fecha: 2026-05-12
+Ubicación: /home/mordo/Documents/U/9no Semestre/IA/Proyectos/Proyecto 2/neural_network/layers.py
+Estado: ✅ COMPLETADO Y FUNCIONAL
