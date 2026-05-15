@@ -1,0 +1,107 @@
+<!-- ========================= -->
+<!-- templates/debug.html -->
+<!-- ========================= -->
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>Modo Debug Matemático</h1>
+
+        <p>
+            Visualización paso a paso del Forward Propagation
+            y Backpropagation.
+        </p>
+    </div>
+
+    <div class="debug-controls">
+
+        <button id="previous-step-btn" class="btn-secondary">
+            Paso Anterior
+        </button>
+
+        <button id="next-step-btn" class="btn-primary">
+            Siguiente Paso
+        </button>
+
+        <button id="play-step-btn" class="btn-secondary">
+            Reproducir
+        </button>
+
+        <button id="pause-step-btn" class="btn-secondary">
+            Pausar
+        </button>
+
+    </div>
+
+    <div class="debug-grid">
+
+        <div class="debug-card">
+
+            <h2>Forward Propagation</h2>
+
+            <pre id="forward-debug">
+Esperando datos...
+            </pre>
+
+        </div>
+
+        <div class="debug-card">
+
+            <h2>Backpropagation</h2>
+
+            <pre id="backprop-debug">
+Esperando datos...
+            </pre>
+
+        </div>
+
+    </div>
+
+    <div class="matrix-section">
+
+        <h2>Matrices y Pesos</h2>
+
+        <div class="matrix-container">
+
+            <table class="matrix-table">
+                <tr>
+                    <td>0.12</td>
+                    <td>-0.08</td>
+                    <td>0.33</td>
+                </tr>
+
+                <tr>
+                    <td>0.22</td>
+                    <td>0.11</td>
+                    <td>-0.19</td>
+                </tr>
+            </table>
+
+        </div>
+
+        <div class="card" id="math-step-panel" style="margin-top:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+                <h2 style="margin:0;">Paso matemático</h2>
+                <span id="step-counter">0 / 0</span>
+            </div>
+
+            <div id="step-formula" style="font-size:18px;font-weight:700;margin-bottom:12px;">
+                Esperando pasos...
+            </div>
+
+            <pre id="step-summary" style="white-space:pre-wrap;line-height:1.55;margin:0;">
+Sin datos.
+            </pre>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/step_mode.js') }}"></script>
+
+{% endblock %}

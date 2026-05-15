@@ -1,0 +1,104 @@
+<!-- ========================= -->
+<!-- templates/training.html -->
+<!-- ========================= -->
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>Entrenamiento de la Red</h1>
+        <p>
+            Entrena la red neuronal y visualiza el aprendizaje en tiempo real.
+        </p>
+    </div>
+
+    <div class="training-dashboard">
+
+        <div class="training-controls">
+
+            <h2>Configuración</h2>
+
+            <label>Epochs</label>
+            <input type="number" id="epochs" value="100">
+
+            <label>Learning Rate</label>
+            <input type="number" id="learning-rate" step="0.01" value="0.01">
+
+            <label>Batch Size</label>
+            <input type="number" id="batch-size" value="32">
+
+            <div class="training-buttons">
+
+                <button id="start-training-btn" class="btn-primary">
+                    Iniciar
+                </button>
+
+                <button id="pause-training-btn" class="btn-secondary">
+                    Pausar
+                </button>
+
+                <button id="stop-training-btn" class="btn-orange">
+                    Detener
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="dataset-section">
+            <h2>Dataset (Upload .zip)</h2>
+
+            <label for="dataset-zip-input">Seleccione archivo .zip</label>
+            <input type="file" id="dataset-zip-input" accept=".zip">
+
+            <div class="dataset-info">
+                <p>Archivo: <span id="dataset-filename">Ninguno</span></p>
+                <p>Estado: <span id="dataset-status">no cargado</span></p>
+                <p>Total imágenes: <span id="dataset-total-images">0</span></p>
+                <p>Total clases: <span id="dataset-total-classes">0</span></p>
+                <p>Labels detectados: <span id="dataset-labels">[]</span></p>
+            </div>
+
+            <div class="dataset-actions">
+                <button id="upload-dataset-btn" class="btn-primary">Cargar Dataset</button>
+            </div>
+        </div>
+
+        <div class="training-stats">
+
+            <div class="stat-card">
+                <h3>Epoch</h3>
+                <span id="epoch-value">0</span>
+            </div>
+
+            <div class="stat-card">
+                <h3>Loss</h3>
+                <span id="loss-value">0.0000</span>
+            </div>
+
+            <div class="stat-card">
+                <h3>Accuracy</h3>
+                <span id="accuracy-value">0%</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="chart-section">
+
+        <h2>Curva de Error</h2>
+
+        <canvas id="loss-chart"></canvas>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/training.js') }}"></script>
+
+{% endblock %}

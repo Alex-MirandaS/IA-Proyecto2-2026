@@ -48,7 +48,15 @@ class Metrics:
 
         This is the simplest global metric for digit classification.
         """
-        return float(math_accuracy(predictions, targets))
+        try:
+            acc = float(math_accuracy(predictions, targets))
+        except Exception:
+            return 0.0
+
+        # Guard against NaN or infinite values
+        if not np.isfinite(acc):
+            return 0.0
+        return acc
 
     @staticmethod
     def prediction_confidence(predictions):

@@ -25,7 +25,34 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection
 from matplotlib.colors import Normalize
-import networkx as nx
+
+try:
+	import networkx as nx
+except ImportError:
+	class _FallbackDiGraph:
+		def __init__(self):
+			self._nodes = {}
+			self._edges = []
+
+		def add_node(self, node_id, **attrs):
+			self._nodes[node_id] = attrs
+
+		def add_edge(self, source_node, target_node, **attrs):
+			self._edges.append((source_node, target_node, attrs))
+
+		@property
+		def nodes(self):
+			return self._nodes
+
+		def edges(self, data=False):
+			if data:
+				return list(self._edges)
+			return [(source, target) for source, target, _ in self._edges]
+
+	class _FallbackNX:
+		DiGraph = _FallbackDiGraph
+
+	nx = _FallbackNX()
 
 try:
 	from neural_network.network import NeuralNetwork
@@ -38,17 +65,6 @@ try:
 except ImportError:
 	import matrix_utils  # type: ignore
 	import math_utils  # type: ignore
-
-
-@dataclass
-class VisualizationState:
-	"""Compact snapshot of the current model/training state."""
-
-	epoch: Optional[int] = None
-	iteration: Optional[int] = None
-	loss: Optional[float] = None
-	accuracy: Optional[float] = None
-	mode: str = "debug"
 
 
 class NetworkVisualizer:

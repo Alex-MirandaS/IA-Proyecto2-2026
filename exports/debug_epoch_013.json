@@ -1,0 +1,17 @@
+{
+  "exported_at": "2026-05-15_14-47-22",
+  "debug": {
+    "epoch": 13,
+    "loss": 2.0284545137815306,
+    "accuracy": 0.5147058823529411,
+    "learning_rate": 0.01,
+    "latest_metrics": {
+      "epoch": 13,
+      "loss": 2.0284545137815306,
+      "accuracy": 0.5147058823529411,
+      "learning_rate": 0.01,
+      "iteration": 39,
+      "iteration_loss": 2.229401622612463
+    }
+  }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Neural Network Project{% endblock %}</title>
+
+    <!-- GOOGLE FONTS -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/network.css') }}">
+
+    <!-- CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SOCKET.IO CLIENT -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo-container">
+            <h1>NN</h1>
+            <span>Neural Vision</span>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="/" class="nav-link">
+                🏠 Inicio
+            </a>
+
+            <a href="/training" class="nav-link">
+                🧠 Entrenamiento
+            </a>
+
+            <a href="/prediction" class="nav-link">
+                📷 Predicción
+            </a>
+
+            <a href="/visualization" class="nav-link">
+                📊 Visualización
+            </a>
+
+            <a href="/debug" class="nav-link">
+                ⚙️ Debug
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h2>{% block page_title %}Dashboard{% endblock %}</h2>
+            </div>
+
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                Sistema Activo
+            </div>
+
+        </header>
+
+        <!-- CONTENT -->
+        <section class="content-wrapper">
+            {% block content %}
+            {% endblock %}
+        </section>
+
+    </main>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

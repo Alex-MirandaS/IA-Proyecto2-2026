@@ -1,0 +1,174 @@
+/* DASHBOARD GRID */
+
+.dashboard-grid{
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(260px,1fr));
+
+    gap:25px;
+}
+
+/* STATS CARD */
+
+.stats-card{
+
+    background:white;
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+
+    position:relative;
+
+    overflow:hidden;
+
+    transition:0.3s ease;
+}
+
+.stats-card:hover{
+    transform:translateY(-5px);
+}
+
+.stats-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    width:120px;
+    height:120px;
+
+    background:rgba(255,140,66,0.15);
+
+    border-radius:50%;
+
+    top:-40px;
+    right:-40px;
+}
+
+.stats-title{
+    font-size:16px;
+    color:#7b8a8b;
+
+    margin-bottom:10px;
+}
+
+.stats-value{
+    font-size:38px;
+    font-weight:700;
+
+    color:#0f4c5c;
+}
+
+/* CHART CONTAINER */
+
+.chart-container{
+    background:white;
+
+    padding:25px;
+
+    border-radius:20px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+
+    width:100%;
+}
+
+/* TRAINING PANEL */
+
+.training-panel{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.training-controls{
+
+    flex:1;
+
+    min-width:300px;
+
+    background:white;
+
+    border-radius:20px;
+
+    padding:25px;
+
+    box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* BUTTON GROUP */
+
+.button-group{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+
+    margin-top:20px;
+}
+
+/* LIVE LOG */
+
+.live-log{
+
+    background:#101820;
+
+    color:#00ff99;
+
+    font-family:monospace;
+
+    padding:20px;
+
+    border-radius:16px;
+
+    height:300px;
+
+    overflow-y:auto;
+}
+
+/* METRICS */
+
+.metric-row{
+    display:flex;
+    justify-content:space-between;
+
+    margin-bottom:15px;
+
+    padding-bottom:10px;
+
+    border-bottom:1px solid #eee;
+}
+
+/* CAMERA PREVIEW */
+
+.camera-preview{
+    width:100%;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    background:black;
+}
+
+.camera-preview video{
+    width:100%;
+}
+
+/* PREDICTION RESULT */
+
+.prediction-result{
+
+    text-align:center;
+
+    padding:30px;
+
+    font-size:72px;
+
+    font-weight:700;
+
+    color:#ff8c42;
+}

@@ -1,0 +1,70 @@
+<!-- ========================= -->
+<!-- templates/visualization.html -->
+<!-- ========================= -->
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>Visualización de la Red Neuronal</h1>
+
+        <p>
+            Explora el flujo de datos y las conexiones internas
+            de la red neuronal.
+        </p>
+    </div>
+
+    <div class="visualization-layout">
+
+        <div class="network-panel">
+
+            <h2>Arquitectura</h2>
+
+            <div id="network-container">
+
+                <div class="layer input-layer">
+                    <div class="neuron"></div>
+                    <div class="neuron"></div>
+                    <div class="neuron"></div>
+                </div>
+
+                <div class="layer hidden-layer">
+                    <div class="neuron active"></div>
+                    <div class="neuron"></div>
+                    <div class="neuron"></div>
+                </div>
+
+                <div class="layer output-layer">
+                    <div class="neuron prediction"></div>
+                    <div class="neuron"></div>
+                    <div class="neuron"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="weights-panel">
+
+            <h2>Pesos Sinápticos</h2>
+
+            <div class="weights-grid">
+
+                <div class="weight-box positive"></div>
+                <div class="weight-box negative"></div>
+                <div class="weight-box neutral"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/visualization.js') }}"></script>
+
+{% endblock %}

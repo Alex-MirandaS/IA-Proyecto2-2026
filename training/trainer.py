@@ -104,7 +104,18 @@ class Trainer:
 		export_dir: str = "exports",
 	) -> None:
 		self.network = network
+		# Accept dataset passed explicitly or loaded from Flask app context
 		self.dataset = dataset
+		if self.dataset is None:
+			try:
+				from flask import current_app
+				ds = current_app.extensions.get("training_dataset")
+				if ds is None:
+					raise ValueError("No dataset provided and no 'training_dataset' found in current_app.extensions")
+				self.dataset = ds
+			except Exception:
+				# No Flask context available or dataset missing
+				raise ValueError("Dataset not provided and no Flask app context with 'training_dataset' available")
 		self.learning_rate = float(learning_rate)
 		self.epochs = int(epochs)
 		self.batch_size = int(batch_size)
@@ -134,13 +145,43 @@ class Trainer:
 
 		self.X_train, self.Y_train, self.X_val, self.Y_val = self._unpack_dataset(dataset)
 
+		# DEBUG: dataset summary immediately after unpacking
+		try:
+			print("===== DATASET DEBUG (init) =====")
+			print("X_train shape:", self.X_train.shape)
+			print("y_train shape:", self.Y_train.shape)
+			print("X_train dtype:", self.X_train.dtype)
+			print("y_train dtype:", self.Y_train.dtype)
+			try:
+				print("X_train min/max:", np.min(self.X_train), np.max(self.X_train))
+			except Exception as e:
+				print("X_train min/max error:", e)
+			# Print a small sample of labels in a safe way
+			if getattr(self.Y_train, 'ndim', 1) == 2:
+				print("y_train sample (first 5 columns):", self.Y_train[:, :5])
+			else:
+				print("y_train sample (first 5):", self.Y_train[:5])
+		except Exception as e:
+			print("Dataset debug (init) error:", e)
+
 	def _unpack_dataset(self, dataset) -> Tuple[np.ndarray, np.ndarray, Optional[np.ndarray], Optional[np.ndarray]]:
 		"""Normalize accepted dataset formats into (X_train, Y_train, X_val, Y_val)."""
+		def _first_present(mapping, *keys):
+			"""Return the first value whose key exists in the mapping, without boolean evaluation."""
+			for key in keys:
+				if key in mapping:
+					return mapping[key]
+			return None
+
+		# Accept multiple dataset shapes and key naming conventions
+		X_train = Y_train = X_val = Y_val = None
 		if isinstance(dataset, dict):
-			X_train = dataset.get("X_train")
-			Y_train = dataset.get("Y_train")
-			X_val = dataset.get("X_val")
-			Y_val = dataset.get("Y_val")
+			# case-insensitive key lookup
+			lower_map = {k.lower(): v for k, v in dataset.items()}
+			X_train = _first_present(lower_map, "x_train", "x", "inputs", "data", "vectors")
+			Y_train = _first_present(lower_map, "y_train", "y", "labels")
+			X_val = _first_present(lower_map, "x_val", "xval", "validation_x")
+			Y_val = _first_present(lower_map, "y_val", "yval", "validation_y")
 		elif isinstance(dataset, (tuple, list)):
 			if len(dataset) == 2:
 				X_train, Y_train = dataset
@@ -153,9 +194,70 @@ class Trainer:
 			raise TypeError("dataset must be dict or tuple/list")
 
 		if X_train is None or Y_train is None:
-			raise ValueError("X_train and Y_train are required")
+			raise ValueError("X_train and Y_train are required in dataset")
 
-		return np.asarray(X_train), np.asarray(Y_train), (
+		# Normalize X -> shape (784, n_samples)
+		# Support: list of vectors, (784, n), (n, 784)
+		try:
+			# If X_train is a list of vectors
+			if isinstance(X_train, (list, tuple)):
+				vecs = [np.asarray(v).reshape(-1,) for v in X_train]
+				# stack as columns
+				arrX = np.column_stack(vecs)
+			else:
+				arrX = np.asarray(X_train)
+
+			# If arrX has samples as rows (n_samples, 784), transpose
+			if arrX.ndim == 2 and arrX.shape[0] != 784 and arrX.shape[1] == 784:
+				arrX = arrX.T
+
+			# If single vector of length 784 -> make shape (784,1)
+			if arrX.ndim == 1 and arrX.shape[0] == 784:
+				arrX = arrX.reshape(784, 1)
+		except Exception as e:
+			raise ValueError(f"Error normalizando X_train: {e}")
+
+		# Normalize Y
+		try:
+			arrY = np.asarray(Y_train)
+			# If arrY is 1D of labels (n_samples,), keep as-is
+			if arrY.ndim == 1:
+				# convert to shape (n_samples,) label indices — metrics accept this
+				pass
+			elif arrY.ndim == 2:
+				# If one-hot with shape (n_classes, n_samples) OK
+				# If one-hot with shape (n_samples, n_classes) transpose
+				if arrY.shape[0] != 0 and arrY.shape[1] == 784:
+					# unlikely shape, but guard
+					pass
+		except Exception as e:
+			raise ValueError(f"Error normalizando Y_train: {e}")
+
+		# DEBUG: final checks
+		try:
+			print("===== DATASET DEBUG (_unpack_dataset) =====")
+			print("X_train final shape:", getattr(arrX, 'shape', None))
+			print("Y_train final shape:", getattr(arrY, 'shape', None))
+			print("X_train dtype:", getattr(arrX, 'dtype', None))
+			print("Y_train dtype:", getattr(arrY, 'dtype', None))
+			try:
+				print("X_train min/max:", np.min(arrX), np.max(arrX))
+			except Exception as e:
+				print("X_train min/max error:", e)
+			# class distribution
+			try:
+				if arrY.ndim == 2:
+					counts = np.sum(arrY, axis=1).astype(int)
+					print("class counts (one-hot):", counts.tolist())
+				elif arrY.ndim == 1:
+					counts = np.bincount(arrY.astype(int))
+					print("class counts (labels):", counts.tolist())
+			except Exception:
+				pass
+		except Exception as e:
+			print("Dataset debug (_unpack_dataset) error:", e)
+
+		return arrX, arrY, (
 			np.asarray(X_val) if X_val is not None else None
 		), (
 			np.asarray(Y_val) if Y_val is not None else None
@@ -173,7 +275,52 @@ class Trainer:
 			str(self.log_dir / "training.log"),
 		)
 
+		# DEBUG: dataset summary before starting training loop
+		try:
+			print("===== DATASET DEBUG (before training) =====")
+			print("X_train shape:", self.X_train.shape)
+			print("y_train shape:", self.Y_train.shape)
+			print("X_train dtype:", self.X_train.dtype)
+			print("y_train dtype:", self.Y_train.dtype)
+			try:
+				print("X_train min/max:", np.min(self.X_train), np.max(self.X_train))
+			except Exception as e:
+				print("X_train min/max error:", e)
+			if getattr(self.Y_train, 'ndim', 1) == 2:
+				print("y_train sample (first 5 columns):", self.Y_train[:, :5])
+			else:
+				print("y_train sample (first 5):", self.Y_train[:5])
+		except Exception as e:
+			print("Dataset debug (before training) error:", e)
+
+		# Safety: ensure dataset has samples
+		try:
+			if not hasattr(self.X_train, 'shape') or self.X_train.ndim != 2:
+				raise ValueError(f"X_train tiene formato inesperado: {getattr(self.X_train, 'shape', None)}")
+			n_samples = int(self.X_train.shape[1])
+			print("Total imágenes procesadas (trainer):", n_samples)
+			# print class distribution if available
+			try:
+				if getattr(self.Y_train, 'ndim', 0) == 2:
+					counts = np.sum(self.Y_train, axis=1).astype(int)
+					print("Distribución de clases (counts per class):", counts.tolist())
+			except Exception:
+				pass
+
+			if n_samples == 0:
+				raise ValueError("Dataset vacío, no hay muestras válidas. Deteniendo entrenamiento.")
+		except Exception as e:
+			# Re-raise with clear message
+			raise
+
 		for epoch in range(1, self.epochs + 1):
+			# Check if training was requested to stop
+			if hasattr(self, 'stop_requested_fn') and callable(self.stop_requested_fn):
+				if self.stop_requested_fn():
+					print(f"[Trainer] Stop requested at epoch {epoch}, aborting training")
+					append_log(f"Training stopped at epoch {epoch}", str(self.log_dir / "training.log"))
+					break
+
 			epoch_loss, epoch_acc = self.train_one_epoch(epoch)
 
 			self.history.add_epoch_metrics(
@@ -223,6 +370,12 @@ class Trainer:
 		accuracies = []
 
 		for X_batch, Y_batch, batch_idx in batch_manager.iterate_batches():
+			# Check for stop request during batch iteration
+			if hasattr(self, 'stop_requested_fn') and callable(self.stop_requested_fn):
+				if self.stop_requested_fn():
+					print(f"[Trainer] Stop requested during epoch {epoch}, batch {batch_idx}")
+					break
+
 			batch_loss, batch_acc = self.train_one_batch(X_batch, Y_batch, epoch, batch_idx)
 			losses.append(batch_loss)
 			accuracies.append(batch_acc)

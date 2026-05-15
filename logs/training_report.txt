@@ -1,0 +1,11 @@
+Report generated: 2026-05-15_14-47-31
+================================================================================
+
+Educational Training Report
+--------------------------
+Epochs: 100
+Batch size: 32
+Learning rate: 0.01
+Final epoch: 100
+Final loss: 1.25905287292919
+Final accuracy: 0.8676470588235294

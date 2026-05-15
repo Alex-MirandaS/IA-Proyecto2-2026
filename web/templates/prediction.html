@@ -1,0 +1,70 @@
+<!-- ========================= -->
+<!-- templates/prediction.html -->
+<!-- ========================= -->
+
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h1>Predicción de Dígitos</h1>
+        <p>
+            Captura un número escrito a mano y deja que la red neuronal
+            prediga el resultado.
+        </p>
+    </div>
+
+    <div class="prediction-grid">
+
+        <div class="camera-section">
+
+            <div class="camera-preview-container">
+                <div class="camera-preview-label">Vista en Tiempo Real</div>
+                <video id="camera-stream" autoplay playsinline></video>
+                <canvas id="capture-canvas" style="display: none;"></canvas>
+            </div>
+
+            <div class="camera-controls">
+                <button id="capture-btn" class="btn-capture">
+                    <span class="btn-icon">📸</span>
+                    <span class="btn-text">Capturar</span>
+                </button>
+                <button id="predict-btn" class="btn-predict">
+                    <span class="btn-icon">🧠</span>
+                    <span class="btn-text">Predecir</span>
+                </button>
+            </div>
+
+        </div>
+
+        <div class="results-section">
+
+            <div class="results-header">
+                <h2>Resultado de la Predicción</h2>
+            </div>
+
+            <div class="prediction-result" id="prediction-result">
+                <div class="prediction-placeholder">
+                    <div class="prediction-digit">?</div>
+                    <p>Captura y predice para ver el resultado</p>
+                </div>
+            </div>
+
+            <div class="probabilities-section">
+                <h3>Probabilidades por Dígito</h3>
+                <div class="probabilities-container" id="probabilities-container">
+                    <!-- Se llenará dinámicamente con JavaScript -->
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+{% endblock %}

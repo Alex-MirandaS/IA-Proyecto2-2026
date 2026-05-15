@@ -143,20 +143,37 @@ def calculate_accuracy(predictions, targets):
 	pred_arr = np.asarray(predictions)
 	target_arr = np.asarray(targets)
 
+	# Convert predictions to class indices
+	if pred_arr.size == 0:
+		return 0.0
+
 	if pred_arr.ndim == 2 and pred_arr.shape[0] > 1:
 		pred_indices = np.argmax(pred_arr, axis=0)
 	else:
-		pred_indices = pred_arr.flatten().astype(int)
+		try:
+			pred_indices = pred_arr.flatten().astype(int)
+		except Exception:
+			return 0.0
 
-	target_indices = _to_class_indices(target_arr)
+	# Convert targets to class indices
+	try:
+		target_indices = _to_class_indices(target_arr)
+	except Exception:
+		return 0.0
 
+	# If either side is empty, return 0.0 instead of NaN
+	if pred_indices.size == 0 or target_indices.size == 0:
+		return 0.0
+
+	# If sizes mismatch but none are empty, raise — this is a true error
 	if pred_indices.shape[0] != target_indices.shape[0]:
 		raise ValueError(
 			f"predictions y targets deben tener la misma cantidad de muestras: "
 			f"{pred_indices.shape[0]} vs {target_indices.shape[0]}"
 		)
 
-	return float(np.mean(pred_indices == target_indices))
+	matches = pred_indices == target_indices
+	return float(np.mean(matches)) if matches.size else 0.0
 
 
 def safe_log(values, epsilon=1e-12):

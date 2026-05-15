@@ -155,10 +155,22 @@ def preprocess_image(image: np.ndarray) -> np.ndarray:
 
 	# 4) Flatten to 784
 	vector = flatten_image(normalized)
-	if not validate_preprocessed_output(vector):
-		raise ValueError("Final preprocessed vector is not 784 elements")
+	vec_arr = np.asarray(vector)
 
-	return vector
+	# Normalize shape to (784,) and validate
+	if vec_arr.ndim == 2 and vec_arr.shape in ((784, 1), (1, 784)):
+		vec_arr = vec_arr.reshape(784,)
+
+	if vec_arr.shape != (784,):
+		raise ValueError(f"Final preprocessed vector has invalid shape: {vec_arr.shape}")
+
+	# Ensure dtype float and values in [0,1]
+	vec_arr = vec_arr.astype(np.float32)
+	if np.nanmin(vec_arr) < 0.0 - 1e-6 or np.nanmax(vec_arr) > 1.0 + 1e-6:
+		# If values outside [0,1], attempt to clip and warn
+		vec_arr = np.clip(vec_arr, 0.0, 1.0)
+
+	return vec_arr
 
 
 def display_preprocessing_steps() -> None:
